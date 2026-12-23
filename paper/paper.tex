@@ -1,0 +1,342 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+
+\title[The growth threshold of a random recurrence]{The growth threshold of the random recurrence $x_{n+1}=x_n\pm\beta x_{n-1}$}
+\author{Finnegan Norris}
+\address{Independent researcher}
+\thanks{Draft preprint, not peer reviewed. Programs, certificates:\hfil\break\url{https://github.com/12fn/random-recurrence-growth-threshold}.}
+\date{December 2026 (draft)}
+
+\begin{document}
+\emergencystretch=2em
+\begin{abstract}
+Let $x_{n+1}=x_n\pm\beta x_{n-1}$ with independent fair signs, and let $\sigma(\beta)$ be the almost sure limit of $|x_n|^{1/n}$. Embree and Trefethen (1999) found numerically that $\sigma$ passes from decay to growth at a value $\beta^*$ in $(0.702582,0.702585)$. We prove, with the help of a computer, that $\sigma(\beta)<1$ for $0<\beta\le0.70258322$ and $\sigma(\beta)>1$ for $\beta\ge0.70258325$. So every $\beta$ with $\sigma(\beta)=1$ has the digits $0.7025832$. We do not prove that there is only one. The proof uses one bounded test function for each of $153$ intervals of $\beta$, and a proof by hand with two quartic polynomials for $\beta\le1/2$ and $\beta\ge9/10$. The test functions are not continuous: a piecewise linear function is corrected by a function that is constant on each cell. The proof is computer-assisted. Two separately written programs with different arithmetic verify all inequalities. It is not formally verified.
+\end{abstract}
+\maketitle
+
+\section{The question and the result}\label{sec:intro}
+Fix $\beta>0$ and a pair $(x_0,x_{-1})\ne(0,0)$ of real numbers, and let
+\begin{equation}\label{rec}
+ x_{n+1}=x_n\pm\beta x_{n-1},
+\end{equation}
+where the signs are independent and each is $+$ or $-$ with probability $1/2$. For $\beta=1$ this is the random Fibonacci recurrence. Viswanath \cite{V} proved that $|x_n|^{1/n}\to1.13198824\ldots$ almost surely in this case. For general $\beta$ the limit
+\[
+ \sigma(\beta)=\lim_{n\to\infty}|x_n|^{1/n}\quad\text{(almost surely)},\qquad \lambda(\beta)=\log\sigma(\beta),
+\]
+exists and does not depend on the start (Proposition~\ref{limit}). Embree and Trefethen \cite{ET} computed it. For small $\beta$ the sequence decays, although $\E x_n^2$ grows for every $\beta>0$. For large $\beta$ it grows. They write \cite[p.~2474]{ET}: ``Our best estimate (numerical, not mathematically proved) of the value $\beta^*$ at which no exponential growth or decay occurs [\dots] is $\beta^*\in(0.702582,0.702585)$.''
+
+\begin{theorem}\label{main}
+\textup{(a)} $\sigma(\beta)<1$ for $0<\beta\le0.70258322$. \textup{(b)} $\sigma(\beta)>1$ for $\beta\ge0.70258325$.
+\end{theorem}
+
+\begin{corollary}\label{digits}
+The function $\log\sigma$ changes its sign at least once. All its zeros lie strictly between $0.70258322$ and $0.70258325$, so they have the digits $0.7025832$.
+\end{corollary}
+
+The corollary follows since $\sigma$ is continuous (Proposition~\ref{limit}). \emph{We do not prove that $\sigma(\beta)=1$ for only one $\beta$.} Two zeros would differ by less than $3\cdot10^{-8}$. Section~\ref{sec:unique} explains why this last step is hard. Figure~\ref{fig:growth} shows the picture.
+
+\begin{figure}[ht]
+\centering
+\input{../figure/growth.tikz}
+\caption{Left: $\sigma(\beta)$. The curve joins proved values at $595$ points; the error bounds are thinner than the line. Right: proved bounds for $\log\sigma(\beta)$ at $14$ points. The grey band is the interval found numerically in 1999. The vertical line covers the interval that is left, which is $100$ times shorter than the band.}\label{fig:growth}
+\end{figure}
+
+\subsection*{What ``proved'' means here} For $0<\beta\le1/2$ and $\beta\ge9/10$ the proof is by hand (Section~\ref{sec:hand}). Between these values it is \emph{computer-assisted}: it consists of the lemmas of Sections~\ref{sec:tools} and~\ref{sec:comp} and of finitely many inequalities for $153$ intervals of $\beta$ with $142{,}748{,}534$ mesh cells in total. Two separately written programs, one with outward rounded floating-point numbers and one with integers, verify all of them. Nothing is formally verified in Lean or another proof assistant, there was no peer review, and no human expert has reviewed the paper. The certificates stored in the repository prove less, namely decay up to $0.702582$ and growth from $0.702585$, the interval of 1999. Those for the rest have to be computed again (Section~\ref{sec:comp}). An AI referee checked the notes behind this paper and wrote the second program. Another AI referee read this text line by line and ran both programs again on all intervals. Both asked for corrections, which are made.
+
+\subsection*{What was known} Decay was known for $\beta\le1/4$ \cite{JRR} and growth for $\beta\ge1$ \cite{F}. So the existence of a crossing in $(1/4,1)$ is not new. For the part of the theorem between these values a prior-work audit found nothing earlier on the sign, except that decay has been claimed at a sequence of single points in $(1/4,1/2]$. (Continuity also extends both known signs a little into this interval, without a size.) The method is a known principle. Section~\ref{sec:known} has the details.
+
+\section{Tools}\label{sec:tools}
+\subsection*{The chain of directions} Only the direction of the pair $(x_n,x_{n-1})$ matters for the relative growth, and signs of $x_n$ and $x_{n-1}$ do not matter either, because the next sign is fair. So we put
+\[
+ N_n=|x_n|+|x_{n-1}|,\qquad t_n=\frac{|x_{n-1}|}{N_n}\in[0,1].
+\]
+The step matrices are invertible, so $N_n>0$. If $t_n=t$, then $t_{n+1}$ is $t_1$ or $t_2$ and $N_{n+1}/N_n$ is $m_1$ or $m_2$, with probability $1/2$ each, where
+\begin{equation}\label{maps}
+ m_1=2-(2-\beta)t,\qquad m_2=|1-t-\beta t|+1-t,\qquad t_i=\frac{1-t}{m_i}.
+\end{equation}
+Both $m_1$ and $m_2$ are at least $\max(1-t,\beta t)>0$. If $1-t-\beta t\ge0$, then $m_2=2-(2+\beta)t$, and otherwise $m_2=\beta t$. The value $x_n=0$ is allowed and means $t_n=1$.
+
+For a bounded Borel function $H$ on $[0,1]$ we call
+\begin{equation}\label{drift}
+ D_\beta[H](t)=\tfrac12\log m_1+\tfrac12\log m_2+\tfrac12\bigl(H(t_1)+H(t_2)\bigr)-H(t)
+\end{equation}
+the \emph{drift} of $H$. It is the expected value of $M_{n+1}-M_n$ for $M_n=\log N_n+H(t_n)$, given the past and $t_n=t$.
+
+\begin{lemma}[drift lemma]\label{driftlemma}
+Let $H$ be a bounded Borel function on $[0,1]$, continuous or not, and let $a\le D_\beta[H](t)\le b$ for every $t\in[0,1]$. Then for every start, almost surely,
+\[
+ a\le\liminf_{n\to\infty}\tfrac1n\log N_n\le\limsup_{n\to\infty}\tfrac1n\log N_n\le b .
+\]
+\end{lemma}
+\begin{proof}
+Let $Z_n=M_n-M_0-\sum_{k<n}D_\beta[H](t_k)$. This is a martingale. The factors $m_i$ lie between fixed positive constants, by the lower bound above and $m_i\le2+\beta$, and $H$ is bounded. So the steps of $Z_n$ are bounded by a constant $K$. By Azuma's inequality $P(|Z_n|>\eps n)\le2\exp(-\eps^2n/(2K^2))$ for every $\eps>0$, and by the Borel--Cantelli lemma $Z_n/n\to0$ almost surely. The sum lies between $an$ and $bn$, and $M_n-\log N_n$ is bounded.
+\end{proof}
+
+The inequality is needed at every $t$, not only at almost every $t$, because single directions can have positive probability. Then the discontinuities of $H$ do no harm. Any $H$ gives a true statement, so it does not matter how $H$ was found. If $D_\beta[H]\le-m<0$ everywhere, then $\max(|x_n|,|x_{n-1}|)\le N_n$ decays exponentially, for every start. If $D_\beta[H]\ge m>0$, then $\max(|x_n|,|x_{n-1}|)\ge N_n/2$ grows exponentially. In this form Theorem~\ref{main} needs no other theorem on random matrices. The next proposition connects it with $\sigma$.
+
+\begin{proposition}\label{limit}
+Let $\beta>0$. There is a number $\lambda(\beta)$ such that for every start, almost surely, $\frac1n\log N_n\to\lambda(\beta)$ and $\frac1n\log|x_n|\to\lambda(\beta)$. The function $\lambda$ is continuous on $(0,\infty)$.
+\end{proposition}
+\begin{proof}
+The first part is an application of known theorems. We check their hypotheses. The matrices $A_\pm=\bigl(\begin{smallmatrix}1&\pm\beta\\1&0\end{smallmatrix}\bigr)$ take $(x_n,x_{n-1})$ to $(x_{n+1},x_n)$. On the ratio $u=x_n/x_{n-1}$ they act as $u\mapsto1\pm\beta/u$. One computes
+\[
+ A_+^{-1}A_-=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad A_+A_-^{-1}=\begin{pmatrix}-1&2\\0&1\end{pmatrix},\qquad
+ A_+A_-^{-1}A_+^{-1}A_-=-\begin{pmatrix}1&2\\0&1\end{pmatrix}.
+\]
+So the group generated by $A_\pm$ contains a matrix that acts as the shift $u\mapsto u+2$. A finite set of directions that is mapped to itself by the group is mapped to itself by the shift, so it is empty or $\{\infty\}$. But $\infty$ is mapped to $1$. Hence there is no nonempty finite invariant set of directions, that is, the group is strongly irreducible, for every $\beta>0$. The powers of the last matrix, divided by their norms, converge to a matrix of rank one. So do the powers of $A_+$, whose eigenvalues $\frac12(1\pm\sqrt{1+4\beta})$ have different absolute values. Hence the condition also holds in its more usual form, for the semigroup generated by $A_\pm$. The set $\{A_+,A_-\}$ is finite, so all moment conditions hold. These are the hypotheses of two theorems that Viswanath's thesis \cite{Vth} states as Theorem 3.3 (p.~39, due to Furstenberg \cite{F}) and Theorem 3.6 (p.~41, due to Guivarc'h and Raugi \cite{GR}). The first gives the limit of $\frac1n\log N_n$ for every start, the second that of $\frac1n\log|x_n|$. See also \cite{BL}.
+
+Continuity can be shown without further theory. Let $\varphi_\beta(t)=\frac12\log m_1+\frac12\log m_2$. Call a probability measure $\nu$ on $[0,1]$ \emph{stationary} for $\beta$ if the state after one step has the law $\nu$ whenever the state before it has. If $\nu$ is stationary and the start is random with this law, then the mean of $\frac1n\log(N_n/N_0)$ is $\int\varphi_\beta\,d\nu$ for every $n$. These quotients are bounded and converge to $\lambda(\beta)$. So $\lambda(\beta)=\int\varphi_\beta\,d\nu$ for \emph{every} stationary $\nu$. Let $\beta_k\to\beta$, and let $\nu_k$ be stationary for $\beta_k$. (Such measures exist, because $t_1$ and $t_2$ are continuous on the compact set $[0,1]$.) By compactness a subsequence of the $\nu_k$ converges weakly to some $\nu$. The functions $t_1$, $t_2$ and $\varphi$ are continuous in $(t,\beta)$, so $\nu$ is stationary for $\beta$ and $\lambda(\beta_k)\to\int\varphi_\beta\,d\nu=\lambda(\beta)$ along the subsequence. Every subsequence of $(\beta_k)$ has such a further subsequence, so $\lambda(\beta_k)\to\lambda(\beta)$.
+\end{proof}
+
+Embree and Trefethen take continuity from a theorem of Le Page \cite{LP}, which gives more, namely H\"older continuity.
+
+\section{Two quartic polynomials}\label{sec:hand}
+Let $V(x,y)$ be a form of degree $4$, even in $x$ and in $y$ and positive except at $(0,0)$. Then $\frac14\log V(x_n,x_{n-1})=\log N_n+H(t_n)$ with a continuous function $H$, and
+\[
+ D_\beta[H]=\tfrac18\log\frac{V(x+\beta y,x)\,V(x-\beta y,x)}{V(x,y)^2}
+\]
+in the direction $(x,y)$. This is a continuous function on a compact set. So decay at $\beta$ follows if
+\begin{equation}\label{quartic}
+ V(x+\beta y,x)\,V(x-\beta y,x)<V(x,y)^2\qquad\text{for all }(x,y)\ne(0,0),
+\end{equation}
+and growth follows from the opposite inequality. For $x\ne0$ we divide by $x^8$ and use $v=\beta y/x$, $X=v^2\ge0$ and $T=\beta^2$.
+
+\begin{proposition}\label{small}
+$\sigma(\beta)<1$ for $0<\beta\le1/2$, with the form $V=x^4-\beta^2x^2y^2+\frac32\beta^4y^4$.
+\end{proposition}
+\begin{proof}
+$V$ is positive since $1<4\cdot\frac32$. For $x=0$, \eqref{quartic} says $\beta^8<\frac94\beta^8$. For $x\ne0$ the right side of \eqref{quartic}, divided by $x^8$, is $(1-X+\frac32X^2)^2$, and the left side is the product of $(1\pm v)^4-T(1\pm v)^2+\frac32T^2$ over both signs. The difference, right side minus left side, is
+\begin{gather}\label{idsmall}
+ F(X)+T\bigl[2(1-X)^2(1+X)-T(4+16X+4X^2)\bigr]+3T^3(1+X)-\tfrac94T^4,\\
+ F(X)=X\bigl(1+\tfrac12X\bigr)\bigl(2-3X+\tfrac52X^2\bigr).\notag
+\end{gather}
+The last factor of $F$ has the discriminant $9-20<0$, so $F\ge0$. Let $0<T\le1/4$. Then $3T^3(1+X)-\frac94T^4>0$. The other terms form a concave function of $T$. At $T=0$ it is $F(X)\ge0$. At $T=1/4$ it is a quarter of
+\[
+ 5X^4+6X^3-11X^2+2X+1=6X\bigl(X-\tfrac47\bigr)^2+\tfrac2{49}X+\bigl(5X^4-\tfrac{29}7X^2+1\bigr),
+\]
+and this is positive, because $(29/7)^2<20$. A concave function that is nonnegative at both ends of $[0,1/4]$ is nonnegative between them. So the whole expression is positive.
+\end{proof}
+
+\begin{proposition}\label{large}
+$\sigma(\beta)>1$ for $\beta\ge9/10$, with the form $V=x^4+c\beta^2y^4$, $c=\frac3{10}$.
+\end{proposition}
+\begin{proof}
+For $x=0$ the claim is $\beta^8>c^2\beta^4$, which is true. For $x\ne0$ we have to show that $((1+v)^4+cT)((1-v)^4+cT)-(1+cX^2/T)^2$ is positive. This is
+\begin{equation}\label{idlarge}
+ \Bigl(1-\frac{c^2}{T^2}\Bigr)X^4-4X^3+\Bigl(6+2cT-\frac{2c}T\Bigr)X^2+(12cT-4)X+2cT+c^2T^2 .
+\end{equation}
+Every coefficient is a nondecreasing function of $T>0$, and $X\ge0$. So it is enough to take $T=(9/10)^2=81/100$. There \eqref{idlarge} is
+\[
+ X^2\Bigl(\tfrac{629}{729}X^2-4X+4.7\Bigr)+\Bigl(\bigl(\tfrac{77561}{13500}-4.7\bigr)X^2-1.084X+0.545049\Bigr).
+\]
+Both quadratic polynomials have negative discriminants, $16-16.22\ldots$ and $1.175\ldots-2.278\ldots$, and positive leading coefficients. The second one is positive, the first term is at least $0$.
+\end{proof}
+
+A reader can check the identities \eqref{idsmall} and \eqref{idlarge} by expanding. The program \texttt{check/hand.py} does it in rational arithmetic.
+
+\section{The computation between \texorpdfstring{$1/2$}{1/2} and \texorpdfstring{$9/10$}{9/10}}\label{sec:comp}
+\subsection*{Test functions with two stages} We cover $[1/2,0.70258322]$ and $[0.70258325,9/10]$ by closed intervals $B$ of $\beta$, called \emph{boxes}. For each box a certificate file gives a mesh $0=s_0<s_1<\dots<s_N=1$ and the values at the mesh points of a continuous function $h$ that is linear on each cell $C_j=[s_j,s_{j+1}]$. (The file \texttt{check/data.hpp} describes the format.) Let $S=1$ if decay is to be proved, and $S=-1$ for growth. The test function is $H=h+Sg$, where $g$ is constant on the cells.
+
+\begin{lemma}[cell lemma]\label{cells}
+Suppose that $U_j\ge S\,D_\beta[h](t)$ for all $j$, all $t\in C_j$ and all $\beta\in B$. Let $J_i(j)$ be a set of cells that contains every cell $C_k$ which meets $t_i(C_j)$ for some $\beta\in B$. If there are real numbers $g_0,\dots,g_{N-1}$ with
+\begin{equation}\label{star}
+ U_j+\tfrac12\max_{k\in J_1(j)}g_k+\tfrac12\max_{k\in J_2(j)}g_k-g_j<0\qquad\text{for every }j,
+\end{equation}
+then $S\lambda(\beta)<0$ for every $\beta\in B$. If the left side of \eqref{star} is only known to be at most $q$ for every $j$, then $S\lambda(\beta)\le q$.
+\end{lemma}
+\begin{proof}
+Let $g(t)=g_j$ for $s_j\le t<s_{j+1}$, and $g(1)=g_{N-1}$. Put $H=h+Sg$, a bounded Borel function. For $t$ in the cell to which it is assigned, with index $j$,
+\[
+ S\,D_\beta[H](t)=S\,D_\beta[h](t)+\tfrac12\bigl(g(t_1)+g(t_2)\bigr)-g(t)\le U_j+\tfrac12\max_{J_1(j)}g_k+\tfrac12\max_{J_2(j)}g_k-g_j,
+\]
+because $t_i$ lies in the cell to which it is assigned, and this cell is in $J_i(j)$. There are finitely many cells, so $S\,D_\beta[H]$ has a negative upper bound on $[0,1]$. Apply Lemma~\ref{driftlemma}.
+\end{proof}
+
+\subsection*{The first program: a bound for the drift of $h$} The programs must find valid $U_j$. For fixed $t$, $t_1$ decreases in $\beta$, and it decreases in $t$. The other image $t_2$ increases in $t$ and $\beta$ as long as $1-t-\beta t\ge0$, and decreases in both afterwards. So the images of $C_j$ are found from the corners of $C_j\times B$. Let $w=s_{j+1}-s_j$, choose $\beta_0\in B$ and let $|\beta-\beta_0|\le\delta$ on $B$.
+
+\begin{lemma}\label{Ubound}
+Let $1-t-\beta t$ have no change of sign on $C_j\times B$. For $\beta=\beta_0$ let $\kappa_i$ be the slope of the chord of $h$ between the two points $t_i(s_j)$ and $t_i(s_{j+1})$, and let $E_i\ge0$ be at least the excess of $Sh$ over $S$ times this chord at every mesh point between them. Then for $t\in C_j$ and $\beta\in B$
+\begin{align*}
+ S\,D_\beta[h](t)\le{}&\max_{s\in\{s_j,s_{j+1}\}}S\,D_{\beta_0}[h](s)+\tfrac12(E_1+E_2)\\
+ &+\tfrac{w^2}8\Bigl(\sup_{C_j}|\varphi_{\beta_0}''|+\tfrac12\sum_i|\kappa_i|\sup_{C_j}|t_i''|\Bigr)+\delta\,\sup\Bigl|\frac{\partial D_\beta[h]}{\partial\beta}\Bigr|,
+\end{align*}
+where the last supremum is over the points of $C_j\times B$ at which the derivative exists.
+\end{lemma}
+\begin{proof}
+Let $\beta=\beta_0$. Replace $h(t_i)$ by the value $\ell_i(t_i)$ of the chord. The difference $h-\ell_i$ is piecewise linear and vanishes at the two ends, so $S(h-\ell_i)\le E_i$ between them. This costs at most $\frac12(E_1+E_2)$. The function $\varphi+\frac12\sum\ell_i(t_i)-h$ that is left is smooth on $C_j$ and has the old values at the ends. A smooth function on an interval of length $w$ exceeds the larger end value by at most $w^2/8$ times the supremum of its second derivative in absolute value. Finally $D_\beta[h](t)$ is Lipschitz in $\beta$, so the step from $\beta_0$ to $\beta$ costs at most the last term.
+\end{proof}
+
+The derivatives are
+\[
+ |\varphi''|\le\tfrac12\Bigl(\frac{(2-\beta)^2}{m_1^2}+\frac{(2+\beta)^2}{m_2^2}\Bigr),\qquad |t_1''|=\frac{2\beta(2-\beta)}{m_1^3},\qquad |t_2''|=\frac{2\beta(2+\beta)}{m_2^3}
+\]
+for $1-t-\beta t\ge0$. For $1-t-\beta t\le0$ we have $m_2=\beta t$, the second term in the bracket becomes $1/t^2$, and $t_2''=2/(\beta t^3)$. With $h'_1$, $h'_2$ for slopes of $h$ at the images,
+\[
+ \frac{\partial D_\beta[h]}{\partial\beta}=\frac t{2m_1}-\frac{h_1'}2\,\frac{t(1-t)}{m_1^2}+
+ \begin{cases}\displaystyle-\frac t{2m_2}+\frac{h_2'}2\,\frac{t(1-t)}{m_2^2}&(1-t-\beta t>0),\\[2ex]\displaystyle\frac1{2\beta}-\frac{h_2'}2\,\frac{1-t}{\beta^2t}&(1-t-\beta t<0).\end{cases}
+\]
+In the few cells where $1-t-\beta t$ can vanish, $D_\beta[h]$ is bounded by the ranges of its terms, with $m_2=\max(2-(2+\beta)t,\beta t)$. If rounding does not separate the two points $t_i(s_j)$ and $t_i(s_{j+1})$, then the program compares $h(t_i)$ with its linear interpolation in $t$ instead of the chord. In place of $E_i$ it takes the difference between the maximum and the minimum of $h$ on an interval that contains both points, and the term with $\kappa_i$ is not needed.
+
+The numbers $g_j$ are not stored. The program starts with $g=U$ and replaces $g_j$ again and again by the first three terms of \eqref{star}, minus a constant. It accepts a box only if \eqref{star} holds for the current $g$ with upward rounding. A few rounds are enough. (The second program, which works in the same way at this point, needs at most $13$.)
+
+\emph{Rounding.} All inputs are exact floating-point numbers. The result of each operation $+,-,\times,/$ is moved outward by at least one unit in the last place, and this suffices because these operations are correctly rounded. The logarithm is computed from its series with a proved remainder, not from a library. A division by an interval that is not positive makes the program reject. The program refuses to compile with the option \texttt{-ffast-math}, which would allow the compiler to reorder the operations.
+
+\subsection*{The second program} It was written by the AI referee from the mathematics, without use of the first one. It works with integers, in units of $2^{-56}$, and rounds by floor and ceiling. It has its own logarithm. It bounds the drift in a different way: on the image $t_i(C_j\times B)$, for all $\beta\in B$ at once, $Sh$ is replaced by a linear function that lies above it. What is left is smooth on the rectangle $C_j\times B$, and the program bounds it by the value at the centre and an interval that contains the gradient. No second derivatives occur. It then finds its own $g$ and checks \eqref{star} in exact integer arithmetic. The coverage of the interval of $\beta$ is checked in integers too.
+
+\subsection*{Why the correction \texorpdfstring{$g$}{g} is needed} The best $H$ would have constant drift. It is not smooth. The map $t_2$ has a repelling fixed point, at the threshold $t=0.6775\ldots$, where distances grow by the factor $3.10$ in each step, but the weight is only $\frac12$. This suggests that the best $H$ is there only H\"older continuous, with an exponent of about $\log2/\log3.10=0.61$. The point moves with $\beta$. So for a function $h$ alone a box can only be very short. The drift of $h$ has high but rare peaks, and $g$ averages them out along the orbit. With $g$ the length of a box is about a fifth of its distance to the threshold. (This paragraph explains the choice. The proof does not use it.)
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llrrrl}
+\toprule
+range of $\beta$& result& boxes& cells& largest mesh& certificates\\
+\midrule
+$[0.5,\,0.702582]$& $\lambda<0$& $53$& $1{,}295{,}859$& $223{,}847$& stored\\
+$[0.702585,\,0.9]$& $\lambda>0$& $52$& $1{,}142{,}215$& $196{,}604$& stored\\
+$[0.702582,\,0.70258322]$& $\lambda<0$& $22$& $73{,}212{,}925$& $12{,}032{,}493$& recomputed\\
+$[0.70258325,\,0.702585]$& $\lambda>0$& $26$& $67{,}097{,}535$& $9{,}282{,}837$& recomputed\\
+\bottomrule
+\end{tabular}
+\par\vspace{7pt}
+\caption{The boxes. Both programs accept all of them.}\label{tab:boxes}
+\end{table}
+
+\begin{proposition}\label{computed}
+$\lambda<0$ on $[1/2,0.70258322]$ and $\lambda>0$ on $[0.70258325,9/10]$.
+\end{proposition}
+\begin{proof}[Proof (by computer)]
+Both programs verify the hypotheses of Lemma~\ref{cells}, with \eqref{star}, for the $153$ boxes of Table~\ref{tab:boxes}. They also verify that neighbouring boxes share an end point and that the boxes reach the ends of the four ranges.
+\end{proof}
+Together with Propositions~\ref{small} and~\ref{large} this proves Theorem~\ref{main}.
+
+\subsection*{Size and time} The first two rows of the table are stored in the repository (18 MB) and prove the interval of Embree and Trefethen, that is, decay up to $0.702582$ and growth from $0.702585$. On one core (AMD Ryzen 9 9950X3D, g++ 13.3) the first program checks them in $2$ seconds and the second in $1$ second. The certificates of the last two rows are too large to store (900 MB, or 470 MB after compression). The script \texttt{check/narrow.sh} computes them again and runs both programs on them, in about 16 minutes, mostly for the search. The repository has their SHA-256 sums. The search uses the logarithm of the C library, so on another system the files may differ. This does no harm, since only the check counts.
+
+\subsection*{Tests} The $U_j$ of both programs were compared with the drift in $40$-digit arithmetic, computed directly from \eqref{rec}, at $21{,}000$ random points of random cells for the first program and at $42{,}000$ points for the second, with no violation. Both programs reject files with a wrong sign, a missing box, a cut end, a wrong mesh or a claim beyond the covered range. The referee also changed the programs on purpose. The random tests do not see an error in the step \eqref{star}, for example $\min$ in place of $\max$. This is why the second program repeats the whole check and not only the bounds $U_j$. After the refereeing the first program was put into a more readable form, and the treatment of a case that occurs in none of the $153$ boxes was corrected. It was then run again on all of them. The referee of this text wrote a further checker from Lemmas~\ref{cells} and~\ref{Ubound} alone, which is not in the repository. It accepts the $105$ stored boxes in floating-point arithmetic, and confirms \eqref{star} with $40$-digit interval arithmetic at $2{,}100$ of their cells. A third and much simpler program, with functions that are constant on cells of the angle, confirms the signs at $\beta=0.702$ and $0.703$ in floating-point arithmetic without interval bounds.
+
+\section{Values, and where \texorpdfstring{$\sigma$}{sigma} rises}\label{sec:values}
+If one bounds the drift of the same $H$ from both sides, Lemma~\ref{driftlemma} gives bounds for $\lambda$ from both sides.
+
+\begin{proposition}\label{values}
+The bounds in Table~\ref{tab:values} hold. \textup{(Computed with the first program.)}
+\end{proposition}
+
+\begin{table}[ht]
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lll@{\quad}lll}
+\toprule
+$\beta$& $\lambda(\beta)$ in& $\sigma(\beta)$ in& $\beta$& $\lambda(\beta)$ in& $\sigma(\beta)$ in\\
+\midrule
+$1/64$& $[-0.000125,\,-0.000120]$& $[0.9998756,\,0.9998796]$& $0.6$& $[-0.030282,\,-0.030279]$& $[0.9701721,\,0.9701747]$\\
+$1/32$& $[-0.000493,\,-0.000488]$& $[0.9995073,\,0.9995114]$& $0.7$& $[-0.000922,\,-0.000918]$& $[0.9990793,\,0.9990820]$\\
+$1/16$& $[-0.001983,\,-0.001980]$& $[0.9980192,\,0.9980219]$& $0.8$& $[0.041026,\,0.041030]$& $[1.0418799,\,1.0418827]$\\
+$1/8$& $[-0.008284,\,-0.008280]$& $[0.9917503,\,0.9917533]$& $0.9$& $[0.084111,\,0.084115]$& $[1.0877504,\,1.0877534]$\\
+$1/4$& $[-0.042936,\,-0.042933]$& $[0.9579730,\,0.9579751]$& $1$& $[0.12397552,\,0.12397566]$& $[1.1319881,\,1.1319884]$\\
+$0.35$& $[-0.097693,\,-0.097689]$& $[0.9069277,\,0.9069303]$& $1.1$& $[0.163055,\,0.163058]$& $[1.1771015,\,1.1771048]$\\
+$0.3674725$& $[-0.110743,\,-0.110740]$& $[0.8951692,\,0.8951714]$& $1.2$& $[0.197996,\,0.198000]$& $[1.2189586,\,1.2189621]$\\
+$0.4$& $[-0.093395,\,-0.093391]$& $[0.9108343,\,0.9108367]$& $1.3$& $[0.229938,\,0.229942]$& $[1.2585224,\,1.2585262]$\\
+$0.45$& $[-0.098890,\,-0.098886]$& $[0.9058431,\,0.9058456]$& $1.4$& $[0.259629,\,0.259633]$& $[1.2964497,\,1.2964537]$\\
+$0.5$& $[-0.073958,\,-0.073954]$& $[0.9287112,\,0.9287136]$& $1.5$& $[0.287715,\,0.287719]$& $[1.3333776,\,1.3333820]$\\
+\bottomrule
+\end{tabular}
+\par\vspace{7pt}
+\caption{Proved bounds, rounded outward. The value for $\beta=1$ was computed with a finer mesh.}\label{tab:values}
+\end{table}
+
+For $\beta=1$ the interval contains Viswanath's constant $1.13198824\ldots$, as it must. For the values of $\beta$ in Table~1 of \cite{ET} from $1/64$ to $1.5$ the bounds are consistent with the five-digit numbers there. Embree and Trefethen place the minimum of $\sigma$ in $(0.367470,0.367475)$, with a value in $(0.895168,0.895174)$. The row for $0.3674725$ proves that the minimum is at most $0.8951714$. It does not prove where the minimum is.
+
+\begin{proposition}\label{rise}
+\textup{(a)} If $0.5\le\beta<\beta'\le1$ and $\beta'-\beta\ge0.0007$, then $\sigma(\beta)<\sigma(\beta')$.
+
+\textup{(b)} $\sigma(0.35)<\sigma(0.4)$ and $\sigma(0.45)<\sigma(0.4)$. So $\sigma$ is not monotone between $0.35$ and $0.45$.
+\end{proposition}
+\begin{proof}[Proof (by computer)]
+(a) The second program computes bounds for $\lambda$ from both sides on each of the $10{,}000$ intervals of length $1/20000$ in $[0.5,1]$. If the numbers of two intervals differ by at least $13$, then the upper bound on the left one is smaller than the lower bound on the right one. So the claim holds if $\beta'-\beta\ge14/20000$. The first program, with other functions and $40{,}000$ intervals of length $1/80000$, confirms this for $\beta'-\beta\ge81/80000$. So for distances between $0.0007$ and $0.00102$ the claim rests on the second program alone. (b) See Table~\ref{tab:values}, which was computed with the first program. The second program confirms (b) with test functions of its own.
+\end{proof}
+
+Embree and Trefethen saw the shape in (b) in their Figure~4. On $(0,1/4]$ the function $\lambda$ is strictly decreasing: there it is a power series in $\beta^2$ with negative coefficients. To see this, start with $x_0=x_{-1}=1$ and let $F_n=x_{n-1}/x_n$. Then $F_{n+1}=1/(1\pm\beta F_n)$, and for $\beta\le1/4$ all $F_n$ lie in $(0,2]$. For a stationary $F$ the average over the sign gives
+\[
+ -\lambda(\beta)=-\tfrac12\E\log(1-\beta^2F^2)=\sum_{k\ge1}\frac1{2k}\,\beta^{2k}\,\E F^{2k}.
+\]
+Here $\E F^{2k}$ is the function $f(\beta,2k)$ of Bauer, Bernard and Luck \cite[(3.1)--(3.3), pp.~5--6]{BBL}, and their recursion shows that it is a power series in $\beta^2$ with positive coefficients. They also show that its radius of convergence is exactly $1/16$ in $\beta^2$. See Sire and Krapivsky \cite{SK} for the series.
+
+\section{Why uniqueness is hard}\label{sec:unique}
+Is there only one $\beta$ with $\sigma(\beta)=1$? Outside an interval of length $3\cdot10^{-8}$ there is none. Inside it we know nothing. The following obstacles stand in the way of a proof.
+
+\emph{No general principle can give it.} By Proposition~\ref{rise}(b) $\sigma$ is not monotone, so an argument has to use something special about $\beta$ near $0.7$.
+
+\emph{Every finite computation has a smallest scale.} Bounds on boxes compare $\lambda(\beta)$ with $\lambda(\beta')$ only if $\beta'-\beta$ is larger than a few boxes. A smaller scale needs a finer mesh. For all scales at once one needs information on the exact $H$, which is not expected to be differentiable.
+
+\emph{We know of no proof that $\lambda$ has a derivative at the threshold.} Embree and Trefethen suggest that the curve is ``in fact a fractal'' (p.~2474) and ask whether it becomes ``genuinely smooth for certain $\beta$'' (p.~2482).
+
+\emph{Absolute values lose just too much.} Formally $H$ is a sum over $k\ge0$ of averages over all sign words of length $k$. The derivative of the $k$-th term, averaged in absolute value over all directions, does not decay with $k$, since each of the two step matrices maps the circle of directions onto itself. So one must use cancellation between different words.
+
+\emph{A heuristic.} If one treats the contributions of different words as orthogonal, the mean square of the derivative of the $k$-th term behaves like $(r/2\beta)^k$, where $r=\frac12(1+\sqrt{1+4\beta^2})$ is the growth factor of $\E x_n^2$. This decays exactly if $\beta>2/3$. At the threshold the factor is $0.9695$. This suggests that $\lambda$ is differentiable there and that the zero is unique, but with a margin of only $3$ percent. It is not a proof.
+
+\section{Earlier work}\label{sec:known}
+\emph{The question and the number} are due to Embree and Trefethen \cite{ET}.
+
+\emph{Known signs.} In the notation of Janvresse, Rittaud and de la Rue \cite{JRR}, $F_{n+2}=\ell F_{n+1}\pm F_n$ has the exponent $\gamma_{p,\ell}$ if the sign is $+$ with probability $p$, and $\log\sigma(\beta)=\gamma_{1/2,\ell}-\log\ell$ for $\ell=\beta^{-1/2}$. They prove $\gamma_{1/2,\ell}<\log\ell$ for $\ell\ge2$ by Jensen's inequality \cite[p.~157]{JRR}, that is, decay for $\beta\le1/4$. For $\ell_k=2\cos(\pi/k)$, $k\ge4$, they report numerical evidence, ``but we do not know how to prove it''. These are the points $\beta=1/(4\cos^2(\pi/k))$ in $(1/4,1/2]$. Growth at $\beta=1$ is Furstenberg's theorem \cite{F}, and Viswanath \cite{V} found the value. For $\beta>1$ growth follows from $|\det A_\pm|=\beta$, since the exponent is at least $\frac12\log\beta$. So a crossing in $(1/4,1)$ existed by continuity. Theorem~\ref{main} gives the signs for the values between, and with them the location.
+
+\emph{Claimed signs.} The DataCite description of a Zenodo deposit of Zixuan He of December 2026 \cite{He} states $\gamma_{1/2,\ell_k}-\log\ell_k<-1/100$ for all $k\ge4$, ``without asserting optimality of the margin or a sign between the discrete multipliers''. This is decay at the points just mentioned. The file is no longer available, so we cannot say more. Proposition~\ref{small} contains the sign at these points, but not the margin. Another deposit \cite{He2} states a unique neutral value for Gaussian coefficients, and that this ``does not cover'' other coefficients.
+
+\emph{The value $1/\sqrt2$.} The abstract of Makover and McGowan \cite{MM} says that ``the critical value where growth can change to decay is in fact $\frac1{\sqrt2}$''. This does not contradict Theorem~\ref{main}, for three reasons. First, it concerns the mean $\E|x_n|$, not almost every sequence. A mean can grow while almost every sequence decays. Second, their recurrence is $x_{n+1}=\pm\beta x_n+x_{n-1}$. By scaling it corresponds to \eqref{rec} with $1/\beta^2$ in place of $\beta$, so the two agree only for $\beta=1$. Its matrices have determinant $\pm1$, so its exponent is never negative. Third, the text claims only a necessary condition, that ``exponential decay can only occur'' if $\beta<1/\sqrt2$ (p.~5). In fact, if $x_0$ and $x_{-1}$ are not zero, then $\E|x_n|$ does not tend to $0$ in either recurrence, for any $\beta$: we have $\E x_{n+1}=\E x_n$ in \eqref{rec} and $\E x_{n+1}=\E x_{n-1}$ in theirs, and $\E|x_n|\ge|\E x_n|$.
+
+\emph{The method.} Lemma~\ref{driftlemma} is a form of a standard argument with Lyapunov functions. For random matrices the principle is Proposition~1 of Protasov and Jungers \cite[p.~5]{PJ}: the minimum and the maximum over all directions of the expected step of $\log f$ bound the exponent, for any positive homogeneous functional $f$. They state it for matrices with a common invariant cone and optimise over families of functionals. An earlier relative is Theorem 3.8 in Viswanath's thesis \cite[p.~42]{Vth}, where $\log f$ is in effect the mean of the expected logarithms of the norm after $0,1,\dots,n-1$ steps. Viswanath suggests it there for the present recurrence as $\beta\to0$ and $\beta\to\infty$. Here there is no invariant cone, the function is not continuous, and one function serves a whole interval of $\beta$. Protasov and Jungers also show \cite[Theorem~4, p.~17]{PJ} that no lower bound that depends continuously on the matrices is sharp for all pairs of matrices. This is no obstacle here, since we treat one family of invertible matrices and do not ask for one formula.
+
+\emph{Certified values at $\beta=1$.} Viswanath \cite{V} used floating-point arithmetic with an analysis of the rounding errors. Oliveira and de Figueiredo \cite{OF} computed the constant with interval arithmetic. Alibabaei \cite[p.~8]{Al} gives $128$ certified decimal places. We found no such computation for an interval of $\beta$.
+
+\emph{Searches.} A separate AI session searched arXiv, zbMATH Open, DataCite, HAL and the papers that cite \cite{ET}, \cite{JRR} and \cite{SK} on 23 December 2026. GitHub was searched, in files, for the names and the constant on the same day, with no proof found. The searches have limits: three papers that cite \cite{ET} could not be identified, and some papers on numerical methods for $\sigma(\beta)$ were seen only in abstracts. The originals of \cite{F}, \cite{GR}, \cite{BL}, \cite{LP}, \cite{OF} and \cite{V} were not available to us. We cite them through other sources, above all \cite{Vth}.
+
+\section{A remark on large \texorpdfstring{$\ell$}{l}}\label{sec:remark}
+Janvresse, Rittaud and de la Rue conjecture that for fixed $p$ the exponent $\gamma_{p,\ell}$ of $F_{n+2}=\ell F_{n+1}\pm F_n$ increases with $\ell$ for $\ell\ge2$ \cite[p.~156]{JRR}. This follows in a few lines from a bound that was printed in 2000.
+
+\begin{remark}\label{mono}
+$\gamma_{p,\mu}-\gamma_{p,\ell}\ge\log\dfrac{\mu+2}{\ell+2}$ for $2\le\ell<\mu$ and $0<p\le1$.
+\end{remark}
+\begin{proof}
+For $\ell\ge2$ the limit does not depend on the positive initial values \cite[Theorem 1.4]{JRR}. Fix the signs $e_k$ and let $F_0=0$, $F_1=1$, $F_{k+1}=\ell F_k+e_kF_{k-1}$, so that $F_1=1$ and $F_2=\ell$ are positive. Expansion along the last row shows $F_{n+1}=\det(\ell-Q_n)$, where $Q_n$ is the $n\times n$ matrix with entries $1$ below the diagonal, entries $-e_k=\pm1$ above it, and $0$ elsewhere. By Gershgorin's theorem all eigenvalues $E$ of $Q_n$ satisfy $|E|\le2$. This bound is noted by Cicuta, Contedini and Molinari \cite[p.~3]{CCM}. For $|E|\le2<\ell$ the real part of $1/(\ell-E)$ is at least $1/(\ell+2)$, because $z\mapsto1/(\ell-z)$ maps the disc $|z|\le2$ to a disc whose real diameter begins at $1/(\ell+2)$. Hence
+\[
+ \frac{d}{d\ell}\log F_{n+1}=\sum_E\operatorname{Re}\frac1{\ell-E}\ge\frac n{\ell+2}\qquad(\ell>2).
+\]
+Integrate from $\ell$ to $\mu$, divide by $n$ and let $n\to\infty$. For $\ell=2$ use that $F_{n+1}$ is continuous in $\ell$ and positive at $\ell=2$.
+\end{proof}
+The conjecture also has a part on the values $\ell_k<2$, which this argument does not touch. The deposit \cite{He} claims that part: its description states $\gamma_{p,\ell_{k+1}}>\gamma_{p,\ell_k}$ for $k\ge3$ and $0<p\le1$. For $\sigma$ the remark says nothing new, because $\log\ell$ grows faster than $\log(\ell+2)$.
+
+\subsection*{Use of AI} The proofs, the programs, the refereeing, the prior-work audit and the writing were done by Claude models (Anthropic).
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{Al} N. Alibabaei, \emph{Constellations for Lyapunov exponents}, preprint, October 2026, \href{https://arxiv.org/abs/2610.34306v1}{arXiv:2610.34306v1}.
+\bibitem{BBL} M. Bauer, D. Bernard, J.-M. Luck, \emph{Even-visiting random walks: exact and asymptotic results in one dimension}, J. Phys. A \textbf{34} (2001), 2659--2679, \href{https://doi.org/10.1088/0305-4470/34/13/301}{doi:10.1088/0305-4470/34/13/301}, arXiv:cond-mat/0102512. Pages of the arXiv version.
+\bibitem{BL} P. Bougerol, J. Lacroix, \emph{Products of random matrices with applications to Schr\"odinger operators}, Progress in Probability and Statistics \textbf{8}, Birkh\"auser, Boston, 1985.
+\bibitem{CCM} G. M. Cicuta, M. Contedini, L. Molinari, \emph{Non-Hermitian tridiagonal random matrices and returns to the origin of a random walk}, J. Stat. Phys. \textbf{98} (2000), 685--699, \href{https://arxiv.org/abs/cond-mat/9907014}{arXiv:cond-mat/9907014}. Page of the arXiv version.
+\bibitem{ET} M. Embree, L. N. Trefethen, \emph{Growth and decay of random Fibonacci sequences}, Proc. R. Soc. Lond. A \textbf{455} (1999), 2471--2485, \href{https://doi.org/10.1098/rspa.1999.0412}{doi:10.1098/rspa.1999.0412}.
+\bibitem{F} H. Furstenberg, \emph{Noncommuting random products}, Trans. Amer. Math. Soc. \textbf{108} (1963), 377--428, \href{https://doi.org/10.1090/S0002-9947-1963-0163345-0}{doi:10.1090/S0002-9947-1963-0163345-0}.
+\bibitem{GR} Y. Guivarc'h, A. Raugi, \emph{Fronti\`ere de Furstenberg, propri\'et\'es de contraction et th\'eor\`emes de convergence}, Z. Wahrsch. Verw. Gebiete \textbf{69} (1985), 187--242.
+\bibitem{He} Z. He, \emph{Stationary-measure certificates for random Fibonacci growth: slopes, curvature and discrete multiplier order}, version 1.1, Zenodo, December 2026, \href{https://doi.org/10.5281/zenodo.25146138}{doi:10.5281/zenodo.25146138}. Description at DataCite; file no longer available.
+\bibitem{He2} Z. He, \emph{A convergent explicit series for growth in a Gaussian random recurrence}, Zenodo, December 2026, \href{https://doi.org/10.5281/zenodo.25178744}{doi:10.5281/zenodo.25178744}. Description at DataCite; file no longer available.
+\bibitem{JRR} \'E. Janvresse, B. Rittaud, T. de la Rue, \emph{Almost-sure growth rate of generalized random Fibonacci sequences}, Ann. Inst. Henri Poincar\'e Probab. Stat. \textbf{46} (2010), 135--158, \href{https://doi.org/10.1214/09-AIHP312}{doi:10.1214/09-AIHP312}, arXiv:0804.2378.
+\bibitem{LP} \'E. Le Page, \emph{R\'egularit\'e du plus grand exposant caract\'eristique des produits de matrices al\'eatoires ind\'ependantes et applications}, Ann. Inst. H. Poincar\'e Probab. Statist. \textbf{25} (1989), 109--142, \href{https://www.numdam.org/item/AIHPB_1989__25_2_109_0/}{Numdam}.
+\bibitem{MM} E. Makover, J. McGowan, \emph{An elementary proof that random Fibonacci sequences grow exponentially}, J. Number Theory \textbf{121} (2006), 40--44, \href{https://doi.org/10.1016/j.jnt.2006.01.002}{doi:10.1016/j.jnt.2006.01.002}, \href{https://arxiv.org/abs/math/0510159v2}{arXiv:math/0510159v2}. Quoted from the arXiv version.
+\bibitem{OF} J. B. Oliveira, L. H. de Figueiredo, \emph{Interval computation of Viswanath's constant}, Reliab. Comput. \textbf{8} (2002), 131--138, \href{https://doi.org/10.1023/A:1014702122205}{doi:10.1023/A:1014702122205}.
+\bibitem{PJ} V. Yu. Protasov, R. M. Jungers, \emph{Lower and upper bounds for the largest Lyapunov exponent of matrices}, Linear Algebra Appl. \textbf{438} (2013), 4448--4468. Quoted from the arXiv version, \emph{Convex optimization methods for computing the Lyapunov exponent of matrices}, \href{https://arxiv.org/abs/1201.3218v1}{arXiv:1201.3218v1}.
+\bibitem{SK} C. Sire, P. L. Krapivsky, \emph{Random Fibonacci sequences}, J. Phys. A \textbf{34} (2001), 9065--9083, \href{https://doi.org/10.1088/0305-4470/34/42/322}{doi:10.1088/0305-4470/34/42/322}, arXiv:cond-mat/0106457.
+\bibitem{Vth} D. Viswanath, \emph{Lyapunov exponents from random Fibonacci sequences to the Lorenz equations}, Ph.D. thesis, Cornell University, 1998.
+\bibitem{V} D. Viswanath, \emph{Random Fibonacci sequences and the number $1.13198824\ldots$}, Math. Comp. \textbf{69} (2000), 1131--1155, \href{https://doi.org/10.1090/S0025-5718-99-01145-X}{doi:10.1090/S0025-5718-99-01145-X}.
+\end{thebibliography}
+\end{document}

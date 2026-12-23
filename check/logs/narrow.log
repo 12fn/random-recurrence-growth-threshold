@@ -1,0 +1,36 @@
+lambda < 0 between 0.702582000000 and 0.702583000000: PROVED, 7 boxes, 3776501 cells, largest mesh 930284, narrowest box 4.54e-08
+second checker, CONFIRMED: S=1 on [702582000000,702583000000]e-12 boxes 7 cells 3776501
+decay-1.bin: checksum as stored
+lambda < 0 between 0.702583000000 and 0.702583100000: PROVED, 3 boxes, 4052579 cells, largest mesh 1570598, narrowest box 2.22e-08
+second checker, CONFIRMED: S=1 on [702583000000,702583100000]e-12 boxes 3 cells 4052579
+decay-2.bin: checksum as stored
+lambda < 0 between 0.702583100000 and 0.702583170000: PROVED, 4 boxes, 9801824 cells, largest mesh 3019414, narrowest box 7.03e-09
+second checker, CONFIRMED: S=1 on [702583100000,702583170000]e-12 boxes 4 cells 9801824
+decay-3.bin: checksum as stored
+lambda < 0 between 0.702583170000 and 0.702583200000: PROVED, 3 boxes, 12444358 cells, largest mesh 5035758, narrowest box 5.72e-09
+second checker, CONFIRMED: S=1 on [702583170000,702583200000]e-12 boxes 3 cells 12444358
+decay-4.bin: checksum as stored
+lambda < 0 between 0.702583200000 and 0.702583210000: PROVED, 2 boxes, 12520797 cells, largest mesh 6796562, narrowest box 2.96e-09
+second checker, CONFIRMED: S=1 on [702583200000,702583210000]e-12 boxes 2 cells 12520797
+decay-5.bin: checksum as stored
+lambda < 0 between 0.702583210000 and 0.702583220000: PROVED, 3 boxes, 30616866 cells, largest mesh 12032493, narrowest box 1.38e-09
+second checker, CONFIRMED: S=1 on [702583210000,702583220000]e-12 boxes 3 cells 30616866
+decay-6.bin: checksum as stored
+lambda > 0 between 0.702585000000 and 0.702584000000: PROVED, 5 boxes, 1430884 cells, largest mesh 373143, narrowest box 2.40e-08
+second checker, CONFIRMED: S=-1 on [702584000000,702585000000]e-12 boxes 5 cells 1430884
+growth-1.bin: checksum as stored
+lambda > 0 between 0.702584000000 and 0.702583500000: PROVED, 6 boxes, 3993570 cells, largest mesh 927933, narrowest box 5.11e-09
+second checker, CONFIRMED: S=-1 on [702583500000,702584000000]e-12 boxes 6 cells 3993570
+growth-2.bin: checksum as stored
+lambda > 0 between 0.702583500000 and 0.702583300000: PROVED, 7 boxes, 13404482 cells, largest mesh 3062349, narrowest box 1.05e-08
+second checker, CONFIRMED: S=-1 on [702583300000,702583500000]e-12 boxes 7 cells 13404482
+growth-3.bin: checksum as stored
+lambda > 0 between 0.702583300000 and 0.702583280000: PROVED, 2 boxes, 7070107 cells, largest mesh 3810221, narrowest box 8.03e-09
+second checker, CONFIRMED: S=-1 on [702583280000,702583300000]e-12 boxes 2 cells 7070107
+growth-4.bin: checksum as stored
+lambda > 0 between 0.702583280000 and 0.702583260000: PROVED, 3 boxes, 16037345 cells, largest mesh 6145318, narrowest box 3.89e-09
+second checker, CONFIRMED: S=-1 on [702583260000,702583280000]e-12 boxes 3 cells 16037345
+growth-5.bin: checksum as stored
+lambda > 0 between 0.702583260000 and 0.702583250000: PROVED, 3 boxes, 25161147 cells, largest mesh 9282837, narrowest box 6.05e-10
+second checker, CONFIRMED: S=-1 on [702583250000,702583260000]e-12 boxes 3 cells 25161147
+growth-6.bin: checksum as stored

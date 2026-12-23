@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below, and cite Embree and Trefethen (1999) for the question and the numerical value, and Protasov and Jungers (2013) for the principle of the method."
+title: "The growth threshold of a random recurrence"
+type: software
+authors:
+  - family-names: Norris
+    given-names: Finnegan
+    affiliation: Independent researcher
+url: "https://github.com/12fn/random-recurrence-growth-threshold"
+repository-code: "https://github.com/12fn/random-recurrence-growth-threshold"
+license: Apache-2.0
+keywords:
+  - random Fibonacci sequence
+  - Lyapunov exponent
+  - random matrix products
+  - computer-assisted proof
+  - interval arithmetic
+references:
+  - type: article
+    authors:
+      - family-names: Embree
+        given-names: Mark
+      - family-names: Trefethen
+        given-names: Lloyd N.
+    title: "Growth and decay of random Fibonacci sequences"
+    journal: "Proceedings of the Royal Society of London A"
+    volume: 455
+    start: "2471"
+    end: "2485"
+    year: 1999
+    doi: "10.1098/rspa.1999.0412"
+  - type: article
+    authors:
+      - family-names: Protasov
+        given-names: V. Yu.
+      - family-names: Jungers
+        given-names: R. M.
+    title: "Lower and upper bounds for the largest Lyapunov exponent of matrices"
+    journal: "Linear Algebra and its Applications"
+    volume: 438
+    start: "4448"
+    end: "4468"
+    year: 2013
+    url: "https://arxiv.org/abs/1201.3218"

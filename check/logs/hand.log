@@ -1,0 +1,3 @@
+decay for 0 < beta <= 1/2: identity, F, G and the case x = 0: ok
+growth for beta >= 9/10: identity, monotone coefficients, P at T = 81/100 and the case x = 0: ok
+P at T = 81/100: coefficients ['629/729', '-4', '77561/13500', '-271/250', '545049/1000000']

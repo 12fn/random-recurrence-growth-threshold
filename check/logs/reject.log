@@ -1,0 +1,8 @@
+REJECTED: no proof on [0.500000000000, 0.518255180202], bound 1.4e-01
+REJECT box 0 [0.500000000000,0.518255180202] bound 8.143e-02
+REJECTED: bad file
+REJECT truncated
+REJECTED: not covered. lambda < 0 between 0.5 and 0.7025821: no proof, 53 boxes, 1295859 cells, largest mesh 223847, narrowest box 1.74e-08
+second checker, REJECT coverage: S=1 on [500000000000,702582100000]e-12 boxes 53 cells 1295859
+REJECTED: not covered. lambda < 0 between 0.4999 and 0.702582: no proof, 53 boxes, 1295859 cells, largest mesh 223847, narrowest box 1.74e-08
+second checker, REJECT coverage: S=1 on [499900000000,702582000000]e-12 boxes 53 cells 1295859

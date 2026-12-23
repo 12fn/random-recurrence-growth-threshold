@@ -1,0 +1,6 @@
+beta [0.34999999999999998,0.34999999999999998] S=1 cells 82615  h alone: max SD=-9.643e-02  with corrector: S*D <= -9.768864e-02  => DECAY PROVED
+beta [0.34999999999999998,0.34999999999999998] S=-1 cells 82615  h alone: max SD=1.005e-01  with corrector: S*D <= 9.769476e-02  => no conclusion
+beta [0.40000000000000002,0.40000000000000002] S=1 cells 82615  h alone: max SD=-9.225e-02  with corrector: S*D <= -9.338994e-02  => DECAY PROVED
+beta [0.40000000000000002,0.40000000000000002] S=-1 cells 82615  h alone: max SD=9.664e-02  with corrector: S*D <= 9.339752e-02  => no conclusion
+beta [0.45000000000000001,0.45000000000000001] S=1 cells 82615  h alone: max SD=-9.840e-02  with corrector: S*D <= -9.888375e-02  => DECAY PROVED
+beta [0.45000000000000001,0.45000000000000001] S=-1 cells 82615  h alone: max SD=1.007e-01  with corrector: S*D <= 9.889537e-02  => no conclusion

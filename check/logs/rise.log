@@ -1,0 +1,9 @@
+  beta=0.50000  lambda in [-0.074115,-0.073823]
+  beta=0.56250  lambda in [-0.043014,-0.042841]
+  beta=0.62500  lambda in [-0.022278,-0.022131]
+  beta=0.68750  lambda in [-0.005105,-0.004955]
+  beta=0.75000  lambda in [0.018835,0.018969]
+  beta=0.81250  lambda in [0.046580,0.046722]
+  beta=0.87500  lambda in [0.073738,0.073877]
+  beta=0.93750  lambda in [0.099112,0.099244]
+boxes 40000, cells 88386775, widest enclosure 6.20e-04. CERTIFIED: lambda(b)<lambda(b') for all 0.5<=b<b'<=1 with b'-b >= 81/80000

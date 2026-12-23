@@ -1,0 +1,2 @@
+beta=0.702 sign=1 cells=200000: sup of the corrected drift <= -7.572e-05 -> lambda<0 confirmed (25 iterations)
+beta=0.703 sign=-1 cells=200000: sup of the corrected drift <= -4.837e-05 -> lambda>0 confirmed (26 iterations)
